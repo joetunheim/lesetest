@@ -2,13 +2,13 @@
   const C = window.LESETEST_CONFIG;
   const T = window.LESETEST_TEXT;
   const $ = (id) => document.getElementById(id);
-  const GRAPH = "https://graph.microsoft.com/v1.0";
 
   const state = {
-    name: "",
-    klasse: sessionStorage.getItem("lesetest.klasse") || "",
-    listened: sessionStorage.getItem("lesetest.listened") === "1",
-    recording: null, // { recorder, stream, chunks, audioCtx, started }
+    first: "",
+    last: "",
+    klasse: "",
+    listened: false,
+    recording: null, // { recorder, stream, chunks, audioCtx, started, limit }
     file: null,      // { blob, name }
   };
 
@@ -19,25 +19,18 @@
   }
   function showEnd(part) {
     show("screen-end");
-    ["end-saving", "end-ok", "end-error", "end-mic"].forEach((p) => ($(p).hidden = p !== part));
+    ["end-saving", "end-ok", "end-mic"].forEach((p) => ($(p).hidden = p !== part));
   }
 
   // ---------- Startseite ----------
-  function renderWho() {
-    const probe = !Auth.enabled;
-    $("probe-note").hidden = !probe;
-    if (probe) {
-      $("who-manual").hidden = false;
-      state.name = $("input-name").value.trim();
-    } else {
-      const s = Auth.session();
-      $("who-login").hidden = Boolean(s);
-      $("who-signed").hidden = !s;
-      state.name = s ? s.name : "";
-      if (s) $("who-name").textContent = s.name;
-    }
-    $("step-who").classList.toggle("is-done", Boolean(state.name));
+  function readNames() {
+    state.first = $("input-first").value.trim();
+    state.last = $("input-last").value.trim();
+    $("step-who").classList.toggle("is-done", Boolean(state.first && state.last));
+    updateStart();
   }
+  $("input-first").oninput = readNames;
+  $("input-last").oninput = readNames;
 
   function renderClasses() {
     const box = $("class-pills");
@@ -51,7 +44,6 @@
       b.setAttribute("aria-checked", String(k === state.klasse));
       b.onclick = () => {
         state.klasse = k;
-        sessionStorage.setItem("lesetest.klasse", k);
         renderClasses();
         updateStart();
       };
@@ -61,8 +53,8 @@
   }
 
   function updateStart() {
-    const missing = !state.name
-      ? (Auth.enabled ? "Melde dich zuerst an." : "Schreib zuerst deinen Namen.")
+    const missing = !state.first ? "Schreib zuerst deinen Vornamen."
+      : !state.last ? "Schreib auch deinen Nachnamen."
       : !state.klasse ? "Wähle deine Klasse."
       : !state.listened ? "Hör dir die Anweisung bis zum Schluss an."
       : "";
@@ -85,15 +77,11 @@
   };
   audio.onended = () => {
     state.listened = true;
-    sessionStorage.setItem("lesetest.listened", "1");
     audio.currentTime = 0;
     $("track-fill").style.width = "100%";
     updateStart();
   };
 
-  $("btn-login").onclick = () => Auth.login();
-  $("btn-switch").onclick = () => { Auth.clear(); Auth.login(); };
-  $("input-name").oninput = () => { renderWho(); updateStart(); };
   $("btn-start").onclick = startReading;
 
   // ---------- Lesen + Aufnahme ----------
@@ -175,7 +163,6 @@
     state.recording = null;
     clearTimeout(rec.limit);
     showEnd("end-saving");
-    setProgress(0);
 
     const stopped = new Promise((r) => (rec.recorder.onstop = r));
     rec.recorder.stop();
@@ -192,36 +179,24 @@
       console.warn("WAV-Umwandlung fehlgeschlagen, speichere Original", e);
     }
     state.file = { blob, name: fileName(rec.started, ext) };
-    save();
+    download();
+    showHandIn();
   }
 
-  async function save() {
-    showEnd("end-saving");
-    if (!Auth.enabled) {
-      download();
-      done("Probemodus: Die Aufnahme wurde auf diesem Gerät gespeichert.");
-      return;
+  function showHandIn() {
+    $("ok-title").textContent = `Super gelesen, ${state.first}!`;
+    $("file-name").textContent = state.file.name;
+    if (C.uploadUrl) {
+      $("btn-handin").href = C.uploadUrl;
+    } else {
+      $("step-handin").hidden = true;
+      $("ok-lead").textContent = "Probemodus: Die Aufnahme ist nur auf diesem Computer gespeichert.";
+      $("end-hint").textContent = "";
     }
-    try {
-      await upload(state.file);
-      done("Deine Aufnahme ist gespeichert. Du kannst das Fenster jetzt schliessen.");
-      Auth.clear();
-      sessionStorage.removeItem("lesetest.listened");
-      sessionStorage.removeItem("lesetest.klasse");
-    } catch (e) {
-      console.error(e);
-      $("error-detail").textContent = `Fehler: ${e.message}`;
-      showEnd("end-error");
-    }
-  }
-
-  function done(text) {
-    $("ok-title").textContent = state.name ? `Geschafft, ${state.name}!` : "Geschafft!";
-    $("ok-text").textContent = text;
     showEnd("end-ok");
   }
 
-  $("btn-retry").onclick = save;
+  $("btn-handin").onclick = () => $("step-handin").classList.add("is-done");
   $("btn-download").onclick = download;
 
   function download() {
@@ -237,8 +212,8 @@
   function fileName(date, ext) {
     const p = (n) => String(n).padStart(2, "0");
     const stamp = `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}_${p(date.getHours())}-${p(date.getMinutes())}`;
-    const clean = (s) => s.normalize("NFC").replace(/[\\/:*?"<>|#%{}~&]/g, "").trim().replace(/\s+/g, "_");
-    return `${clean(state.klasse)}_${clean(state.name) || "ohne-Name"}_${stamp}.${ext}`;
+    const clean = (s) => s.normalize("NFC").replace(/[\\/:*?"<>|#%{}~&]/g, "").trim().replace(/\s+/g, "-");
+    return `${clean(state.klasse)}_${clean(state.last)}_${clean(state.first)}_${stamp}.${ext}`;
   }
   function extensionFor(type) {
     if (type.includes("webm")) return "webm";
@@ -271,56 +246,8 @@
     return new Blob([out], { type: "audio/wav" });
   }
 
-  // ---------- Upload nach OneDrive (Microsoft Graph) ----------
-  function setProgress(f) { $("upload-fill").style.width = `${Math.round(f * 100)}%`; }
-
-  async function graph(path, opts = {}) {
-    const s = Auth.session();
-    if (!s) throw new Error("Die Anmeldung ist abgelaufen.");
-    const res = await fetch(GRAPH + path, {
-      ...opts,
-      headers: { Authorization: `Bearer ${s.accessToken}`, "Content-Type": "application/json", ...(opts.headers || {}) },
-    });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(body.error?.message || `HTTP ${res.status}`);
-    return body;
-  }
-
-  async function upload({ blob, name }) {
-    const enc = btoa(unescape(encodeURIComponent(C.uploadFolderShareUrl)))
-      .replace(/=+$/, "").replace(/\//g, "_").replace(/\+/g, "-");
-    const folder = await graph(`/shares/u!${enc}/driveItem`, { headers: { Prefer: "redeemSharingLink" } });
-    const driveId = folder.parentReference.driveId;
-    const session = await graph(
-      `/drives/${driveId}/items/${folder.id}:/${encodeURIComponent(name)}:/createUploadSession`,
-      { method: "POST", body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "rename" } }) },
-    );
-
-    const CHUNK = 320 * 1024 * 10; // Vielfaches von 320 KiB
-    for (let start = 0; start < blob.size; start += CHUNK) {
-      const end = Math.min(start + CHUNK, blob.size);
-      const res = await fetch(session.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Range": `bytes ${start}-${end - 1}/${blob.size}` },
-        body: blob.slice(start, end),
-      });
-      if (!res.ok) throw new Error(`Upload HTTP ${res.status}`);
-      setProgress(end / blob.size);
-    }
-  }
-
   // ---------- Start ----------
-  (async () => {
-    renderClasses();
-    let authError = "";
-    try {
-      if (Auth.enabled) await Auth.handleRedirect();
-    } catch (e) {
-      authError = `Anmeldung hat nicht geklappt: ${e.message}`;
-    }
-    renderWho();
-    updateStart();
-    if (authError) $("start-hint").textContent = authError;
-    if (state.listened) $("track-fill").style.width = "100%";
-  })();
+  $("probe-note").hidden = Boolean(C.uploadUrl);
+  renderClasses();
+  readNames();
 })();

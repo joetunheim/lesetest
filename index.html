@@ -29,16 +29,9 @@
       <span class="step-num">1</span>
       <div class="step-body">
         <h2>Wer bist du?</h2>
-        <div id="who-login" hidden>
-          <button class="btn btn-secondary" id="btn-login" type="button">Mit Schulkonto anmelden</button>
-        </div>
-        <div id="who-signed" hidden>
-          <p class="hello">Hallo <strong id="who-name"></strong>!</p>
-          <button class="link" id="btn-switch" type="button">Nicht du? Anderes Konto wählen</button>
-        </div>
-        <div id="who-manual" hidden>
-          <label class="sr-only" for="input-name">Vorname und Nachname</label>
-          <input id="input-name" type="text" autocomplete="off" placeholder="Vorname Nachname">
+        <div class="names">
+          <label>Vorname<input id="input-first" type="text" autocomplete="off" spellcheck="false"></label>
+          <label>Nachname<input id="input-last" type="text" autocomplete="off" spellcheck="false"></label>
         </div>
       </div>
     </li>
@@ -107,27 +100,39 @@
   <section class="end" id="end-saving">
     <div class="spinner" aria-hidden="true"></div>
     <h1>Deine Aufnahme wird gespeichert …</h1>
-    <div class="bar"><div class="bar-fill" id="upload-fill"></div></div>
-    <p class="hint">Bitte das Fenster noch nicht schliessen.</p>
   </section>
 
-  <section class="end" id="end-ok" hidden>
+  <section class="end end-wide" id="end-ok" hidden>
     <svg class="check" viewBox="0 0 80 80" aria-hidden="true">
       <circle cx="40" cy="40" r="36" fill="#e3f2ef"/>
       <path d="M24 41l11 11 22-24" fill="none" stroke="#227c74" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <h1 id="ok-title">Geschafft!</h1>
-    <p class="lead" id="ok-text">Deine Aufnahme ist gespeichert. Du kannst das Fenster jetzt schliessen.</p>
-  </section>
+    <h1 id="ok-title">Super gelesen!</h1>
+    <p class="lead" id="ok-lead">Jetzt musst du deine Aufnahme noch abgeben.</p>
 
-  <section class="end" id="end-error" hidden>
-    <h1>Hoppla, das hat nicht geklappt.</h1>
-    <p class="lead">Deine Aufnahme ist nicht verloren. Versuch es nochmals oder sag deiner Lehrperson Bescheid.</p>
-    <div class="row">
-      <button class="btn btn-primary" id="btn-retry" type="button">Nochmals speichern</button>
-      <button class="btn btn-secondary" id="btn-download" type="button">Auf dem Gerät speichern</button>
-    </div>
-    <p class="hint small" id="error-detail"></p>
+    <ol class="steps steps-end">
+      <li class="step is-done">
+        <span class="step-num">1</span>
+        <div class="step-body">
+          <h2>Deine Aufnahme ist auf dem Computer gespeichert</h2>
+          <p class="file"><span class="file-icon" aria-hidden="true">♪</span><span id="file-name"></span></p>
+          <p class="small muted">Im Ordner «Downloads». <button class="link" id="btn-download" type="button">Nochmals speichern</button></p>
+        </div>
+      </li>
+      <li class="step" id="step-handin">
+        <span class="step-num">2</span>
+        <div class="step-body">
+          <h2>Gib die Aufnahme ab</h2>
+          <ol class="howto">
+            <li>Klick auf <strong>«Aufnahme abgeben»</strong>. OneDrive öffnet sich.</li>
+            <li>Klick auf <strong>«Dateien auswählen»</strong> und wähle im Ordner «Downloads» die Datei mit deinem Namen.</li>
+            <li>Schreib deinen Vornamen und Nachnamen und klick auf <strong>«Hochladen»</strong>.</li>
+          </ol>
+          <a class="btn btn-primary btn-big" id="btn-handin" href="#" target="_blank" rel="noopener">Aufnahme abgeben</a>
+        </div>
+      </li>
+    </ol>
+    <p class="hint" id="end-hint">Wenn OneDrive «Fertig» oder einen Haken zeigt, bist du fertig. Danke!</p>
   </section>
 
   <section class="end" id="end-mic" hidden>
@@ -141,7 +146,6 @@
 
 <script src="config.js"></script>
 <script src="text.js"></script>
-<script src="auth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

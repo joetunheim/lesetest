@@ -2,55 +2,30 @@
 
 Webseite: https://joetunheim.github.io/lesetest/
 
-Ablauf für die Kinder: anmelden → Klasse wählen → Anweisung anhören → «Ich bin bereit. Jetzt starten»
-→ 3-2-1 → Text vorlesen (Aufnahme läuft) → «Fertig» → Datei wird gespeichert.
+Ablauf für die Kinder: Vorname und Nachname eintippen → Klasse wählen → Anweisung anhören
+→ «Ich bin bereit. Jetzt starten» → 3-2-1 → Text vorlesen (Aufnahme läuft) → «Fertig».
+Die Aufnahme wird als WAV-Datei auf dem Computer gespeichert (Ordner «Downloads»),
+z. B. `6c_Muster_Lena_2026-11-26_10-15.wav`. Danach gibt das Kind sie über den Knopf
+«Aufnahme abgeben» ab: Er öffnet den OneDrive-Link «Dateien anfordern» des Ordners `Aufnahmen`.
+Es ist keine Anmeldung nötig, und die Kinder sehen die Dateien der anderen nicht.
 
-Die Aufnahme wird als WAV-Datei (Mono, 22 kHz, ca. 2,6 MB pro Minute) gespeichert, zum Beispiel
-`6c_Muster_Lena_2026-11-26_10-15.wav`. Die Dateien gehen direkt in OneDrive, GitHub speichert keine Aufnahmen.
+GitHub speichert keine Aufnahmen.
 
-Solange in `config.js` keine `clientId` steht, läuft die Seite im **Probemodus**: Das Kind tippt
-den Namen ein, und die Aufnahme wird auf dem Gerät heruntergeladen.
+## Ordner in OneDrive (`De/1-min-Lesetest`)
 
-## Einrichtung (einmalig)
-
-### 1. Ordner in OneDrive
-
-| Ordner | Wer hat Zugriff |
+| Ordner | Zugriff |
 |---|---|
-| `Eingang` | Kinder dürfen hochladen (Freigabelink, siehe Schritt 3) |
-| `Aufnahmen` | Simon + Léonie Huck (Bearbeiten) |
-| `Backup` | nur Simon (nicht in einem Ordner anlegen, der geteilt ist) |
+| `Aufnahmen` | Ziel des Abgabe-Links. Mit Léonie Huck teilen (Bearbeiten). |
+| `Backup` | Nur Simon. Wird per Power-Automate-Flow befüllt (siehe unten). |
 
-### 2. App-Registrierung in Microsoft Entra (Informatik oder selbst, falls erlaubt)
+Der Abgabe-Link steht in `config.js` (`uploadUrl`). Ohne Link läuft die Seite im Probemodus.
 
-1. https://entra.microsoft.com → *App-Registrierungen* → *Neue Registrierung*
-   - Name: `1-Minuten-Lesetest`
-   - Kontotypen: *Nur Konten in diesem Organisationsverzeichnis*
-   - Umleitungs-URI: Plattform **Single-Page-Anwendung (SPA)**, `https://joetunheim.github.io/lesetest/`
-     (zusätzlich `https://joetunheim.github.io/lesetest/index.html` eintragen)
-2. *API-Berechtigungen* → Microsoft Graph → Delegiert → `Files.ReadWrite.All` hinzufügen
-   (`openid`, `profile`, `User.Read` sind Standard).
-3. **Administratorzustimmung erteilen** (muss die Informatik machen, falls Kinder selbst nicht zustimmen dürfen).
-4. *Anwendungs-ID (Client)* und *Verzeichnis-ID (Mandant)* in `config.js` bei `clientId` und `tenantId` eintragen.
-
-### 3. Freigabelink für den Eingangsordner
-
-OneDrive im Web → Ordner `Eingang` → *Teilen* → *Personen in Volksschule Kriens mit dem Link* → **Bearbeiten**
-→ Link kopieren → in `config.js` bei `uploadFolderShareUrl` eintragen.
-
-### 4. Power-Automate-Flow (Standardlizenz genügt)
+## Backup per Power Automate (Standardlizenz genügt)
 
 https://make.powerautomate.com → *Automatisierter Cloud-Flow*
 
-1. Trigger: **OneDrive for Business – Wenn eine Datei erstellt wird (nur Eigenschaften)**, Ordner `Eingang`
-2. Aktion: **Datei kopieren** – Datei: *ID* aus dem Trigger, Zielpfad: Ordner `Backup`
-3. Aktion: **Datei verschieben oder umbenennen** – Datei: *ID*, Zielpfad: `…/Aufnahmen/` + *Dateiname*
-
-So liegt jede Aufnahme nur kurz im Eingang und die Kinder können die Aufnahmen der anderen nicht anhören.
-
-### 5. Testen
-
-Mit dem eigenen Konto einmal durchspielen. Die Datei muss in `Aufnahmen` und `Backup` erscheinen.
+1. Trigger: **OneDrive for Business – Wenn eine Datei erstellt wird (nur Eigenschaften)**, Ordner `Aufnahmen`
+2. Aktion: **Datei kopieren** – Datei: *ID* aus dem Trigger, Zielordner: `Backup`
 
 ## Neuer Text / neue Anweisung
 

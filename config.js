@@ -1,15 +1,8 @@
 // Einstellungen für den 1-Minuten-Lesetest.
-// Solange clientId leer ist, läuft die Seite im Probemodus:
-// Name wird eingetippt, die Aufnahme wird auf dem Gerät gespeichert statt in OneDrive.
 window.LESETEST_CONFIG = {
-  // Microsoft-Entra-App-Registrierung (Plattform „Single-page application“)
-  clientId: "",
-  // Tenant-ID oder Domain der Volksschule Kriens; "organizations" = jedes Schul-/Firmenkonto
-  tenantId: "organizations",
-
-  // Freigabelink des Eingangsordners in deinem OneDrive
-  // („Personen in Volksschule Kriens mit dem Link“ – Bearbeiten erlaubt)
-  uploadFolderShareUrl: "",
+  // OneDrive-Link «Dateien anfordern» für den Ordner «Aufnahmen».
+  // Leer = Probemodus: Die Aufnahme wird nur auf dem Gerät gespeichert.
+  uploadUrl: "https://volksschulekriens-my.sharepoint.com/:f:/g/personal/simon_poland_volksschule-kriens_ch/IgA7aGke0zeGRbLrroCSt1E4ASuZuTReumVAJaz1nh32BVg",
 
   // Auswahl auf der Startseite (Jahrgang + Klasse)
   classes: ["5a", "6a", "5c", "6c"],

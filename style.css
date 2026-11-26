@@ -55,7 +55,6 @@ h2 { font-size: 1.1rem; margin: 0 0 10px; }
 .step.is-done .step-num { background: var(--accent); color: #fff; font-size: 0; }
 .step.is-done .step-num::after { content: "✓"; font-size: 18px; }
 .step-body { flex: 1; min-width: 0; padding-top: 4px; }
-.hello { margin: 0 0 2px; font-size: 1.1rem; }
 
 input[type="text"] {
   width: 100%; font: inherit; color: inherit;
@@ -160,8 +159,26 @@ input[type="text"]:focus { outline: none; border-color: var(--accent); }
   animation: spin 1s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-.bar { height: 10px; border-radius: 99px; background: #fff; border: 1px solid var(--line); overflow: hidden; margin-top: 18px; }
-.bar-fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.end-wide { max-width: 620px; width: 100%; padding: 32px 0; }
+.steps-end { text-align: left; margin-top: 26px; }
+.steps-end .btn-big { display: inline-block; margin-top: 16px; text-decoration: none; }
+.file {
+  display: flex; align-items: center; gap: 10px; margin: 4px 0 6px;
+  padding: 10px 14px; background: var(--bg); border-radius: 12px;
+  font-weight: 700; word-break: break-all;
+}
+.file-icon {
+  flex: 0 0 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--sun); color: var(--ink); font-size: 1rem;
+}
+.howto { margin: 0; padding-left: 1.3em; }
+.howto li { margin: 4px 0; }
+.small { font-size: .9rem; }
+.muted { color: var(--muted); margin: 0; }
+
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.names label { font-size: .9rem; color: var(--muted); display: grid; gap: 4px; }
+@media (max-width: 480px) { .names { grid-template-columns: 1fr; } }
 
 @media (max-width: 640px) {
   h1 { font-size: 1.6rem; }

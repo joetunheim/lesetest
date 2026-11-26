@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1-Minuten-Lesetest</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23227c74'/%3E%3Cpath d='M8 11c3-1 6-1 8 1 2-2 5-2 8-1v11c-3-1-6-1-8 1-2-2-5-2-8-1z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ 1. Startseite ============ -->
+<main id="screen-start" class="screen is-active">
+  <header class="hero">
+    <svg class="hero-art" viewBox="0 0 160 110" aria-hidden="true">
+      <path d="M20 30c18-8 40-8 60 4v62c-20-12-42-12-60-4z" fill="#fff" stroke="#1f2a44" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M140 30c-18-8-40-8-60 4v62c20-12 42-12 60-4z" fill="#fff" stroke="#1f2a44" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M32 44c11-3 24-2 36 4M32 56c11-3 24-2 36 4M32 68c11-3 24-2 36 4" stroke="#b9c3d6" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M92 48c12-6 25-7 36-4M92 60c12-6 25-7 36-4M92 72c12-6 25-7 36-4" stroke="#b9c3d6" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M140 9a10 10 0 0 1 0 16M147 2a20 20 0 0 1 0 30" stroke="#227c74" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <circle cx="132" cy="17" r="4" fill="#f4b740"/>
+    </svg>
+    <h1>1-Minuten-Lesetest</h1>
+    <p class="lead">Du liest einen kurzen Text laut vor. Der Computer nimmt dich dabei auf.</p>
+  </header>
+
+  <ol class="steps">
+    <li class="step" id="step-who">
+      <span class="step-num">1</span>
+      <div class="step-body">
+        <h2>Wer bist du?</h2>
+        <div id="who-login" hidden>
+          <button class="btn btn-secondary" id="btn-login" type="button">Mit Schulkonto anmelden</button>
+        </div>
+        <div id="who-signed" hidden>
+          <p class="hello">Hallo <strong id="who-name"></strong>!</p>
+          <button class="link" id="btn-switch" type="button">Nicht du? Anderes Konto wählen</button>
+        </div>
+        <div id="who-manual" hidden>
+          <label class="sr-only" for="input-name">Vorname und Nachname</label>
+          <input id="input-name" type="text" autocomplete="off" placeholder="Vorname Nachname">
+        </div>
+      </div>
+    </li>
+
+    <li class="step" id="step-class">
+      <span class="step-num">2</span>
+      <div class="step-body">
+        <h2>Deine Klasse</h2>
+        <div class="pills" id="class-pills" role="radiogroup" aria-label="Klasse"></div>
+      </div>
+    </li>
+
+    <li class="step" id="step-listen">
+      <span class="step-num">3</span>
+      <div class="step-body">
+        <h2>Hör dir die Anweisung an</h2>
+        <div class="player">
+          <button class="play" id="btn-play" type="button" aria-label="Anweisung abspielen">
+            <svg viewBox="0 0 24 24" class="icon-play"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" class="icon-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          </button>
+          <div class="track"><div class="track-fill" id="track-fill"></div></div>
+          <span class="time" id="play-time">0:29</span>
+        </div>
+        <audio id="audio-instruction" src="anweisung.mp3" preload="auto"></audio>
+      </div>
+    </li>
+  </ol>
+
+  <div class="go">
+    <button class="btn btn-primary btn-big" id="btn-start" type="button" disabled>Ich bin bereit. Jetzt starten</button>
+    <p class="hint" id="start-hint"></p>
+  </div>
+
+  <p class="probe" id="probe-note" hidden>Probemodus: Die Aufnahme wird auf diesem Gerät gespeichert.</p>
+</main>
+
+<!-- ============ 2. Lesen ============ -->
+<main id="screen-read" class="screen">
+  <div class="topbar">
+    <div class="rec">
+      <span class="rec-dot"></span>
+      <span>Aufnahme läuft</span>
+      <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <button class="btn btn-primary" id="btn-done-top" type="button">Fertig</button>
+  </div>
+
+  <article class="paper" id="paper">
+    <h1 id="text-title"></h1>
+    <div id="text-body"></div>
+  </article>
+
+  <div class="go go-end">
+    <button class="btn btn-primary btn-big" id="btn-done" type="button">Fertig</button>
+  </div>
+
+  <div class="countdown" id="countdown" aria-live="assertive">
+    <span id="countdown-num">3</span>
+    <small>Gleich geht es los. Lies laut und deutlich.</small>
+  </div>
+</main>
+
+<!-- ============ 3. Speichern / Fertig ============ -->
+<main id="screen-end" class="screen">
+  <section class="end" id="end-saving">
+    <div class="spinner" aria-hidden="true"></div>
+    <h1>Deine Aufnahme wird gespeichert …</h1>
+    <div class="bar"><div class="bar-fill" id="upload-fill"></div></div>
+    <p class="hint">Bitte das Fenster noch nicht schliessen.</p>
+  </section>
+
+  <section class="end" id="end-ok" hidden>
+    <svg class="check" viewBox="0 0 80 80" aria-hidden="true">
+      <circle cx="40" cy="40" r="36" fill="#e3f2ef"/>
+      <path d="M24 41l11 11 22-24" fill="none" stroke="#227c74" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1 id="ok-title">Geschafft!</h1>
+    <p class="lead" id="ok-text">Deine Aufnahme ist gespeichert. Du kannst das Fenster jetzt schliessen.</p>
+  </section>
+
+  <section class="end" id="end-error" hidden>
+    <h1>Hoppla, das hat nicht geklappt.</h1>
+    <p class="lead">Deine Aufnahme ist nicht verloren. Versuch es nochmals oder sag deiner Lehrperson Bescheid.</p>
+    <div class="row">
+      <button class="btn btn-primary" id="btn-retry" type="button">Nochmals speichern</button>
+      <button class="btn btn-secondary" id="btn-download" type="button">Auf dem Gerät speichern</button>
+    </div>
+    <p class="hint small" id="error-detail"></p>
+  </section>
+
+  <section class="end" id="end-mic" hidden>
+    <h1>Das Mikrofon ist nicht erlaubt.</h1>
+    <p class="lead">Klick oben in der Adresszeile auf das Schloss und erlaube das Mikrofon. Lade die Seite danach neu.</p>
+    <div class="row">
+      <button class="btn btn-primary" type="button" onclick="location.reload()">Seite neu laden</button>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="text.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
